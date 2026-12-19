@@ -175,7 +175,7 @@ def main(last_n: int = 200, z_threshold: float = 3.0) -> None:
     if alerts > 0 and MONITORING_TOKEN:
         print(
             "[INFO] Drift détecté — envoi possible vers un outil de "
-            f"monitoring externe (token={MONITORING_TOKEN[:3]}***)"
+            "monitoring externe configuré"
         )
 
 

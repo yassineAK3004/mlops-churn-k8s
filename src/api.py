@@ -232,8 +232,26 @@ def health() -> dict[str, Any]:
         model_name = get_current_model_name()
         return {"status": "ok", "current_model": model_name}
     except Exception as exc:  # pragma: no cover - simple endpoint de debug
-        return {"status": "error", "detail": str(exc)}
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
 
+
+
+@app.get("/startup")
+def startup() -> dict[str, Any]:
+    """Attendre le montage du registre et la promotion du premier modèle."""
+    if not REGISTRY_DIR.is_dir():
+        raise HTTPException(status_code=503, detail="Registre non monté")
+    return health()
+
+
+@app.get("/ready")
+def ready() -> dict[str, Any]:
+    """Ne servir du trafic que si le modèle est chargeable."""
+    try:
+        name, _ = load_model_if_needed()
+        return {"status": "ready", "current_model": name}
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 
 @app.post("/predict")

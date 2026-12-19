@@ -3,3 +3,10 @@ venv_mlops/
 __pycache__/
 *.pyc
 .env
+tools/
+*.tar
+logs/*.log
+models/*.joblib
+registry/*.json
+registry/current_model.txt
+k8s/secret.yaml
