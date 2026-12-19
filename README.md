@@ -68,3 +68,17 @@ kubectl --context churn-lab exec deploy/churn-api -- wc -l /app/logs/predictions
 Un Job terminé ne se relance pas avec un simple apply. Pour réentraîner, supprimer uniquement le Job avec `kubectl --context churn-lab delete job churn-train`, puis relancer `.\deploy.ps1`. Pour arrêter le cluster sans supprimer son stockage, utiliser `minikube stop -p churn-lab`.
 
 La CI GitHub construit l’image et exécute la commande du Job dans Docker, puis teste les routes et le drift. Les vérifications Kubernetes se font sur le cluster local.
+
+## Résultats sur Minikube le 19 décembre 2026
+
+Le Job a obtenu un F1 de 0,7081 sur le jeu de test contre 0,6957 pour la référence. Le seuil de décision choisi sur validation est de 0,31. L’API du lab 1 conserve son seuil fixe de 0,50 pour les prédictions. Le score du Job ne mesure donc pas directement ce seuil de service.
+
+Les deux réplicas étaient prêts. Les routes `/startup`, `/health` et `/ready` ont renvoyé HTTP 200.
+
+| Requête | Probabilité de churn | Classe |
+|---|---:|---:|
+| req-safe | 0,158025 | 0 |
+| req-medium | 0,610199 | 1 |
+| req-risk | 0,966106 | 1 |
+
+Après un redémarrage du Deployment, le registre pointait toujours vers le même fichier et les trois prédictions étaient présentes sur le PVC. Aucune des trois variables suivies ne dépassait le seuil de drift de 3 écarts-types. Ces trois exemples vérifient le fonctionnement du script et restent insuffisants pour conclure sur une population réelle.
